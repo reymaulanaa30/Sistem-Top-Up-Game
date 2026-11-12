@@ -1,0 +1,36 @@
+@model TopupDist.WebUI.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Masuk";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="surface-card p-4">
+            <h3 class="fw-bold mb-3">Masuk Akun</h3>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">@Model.ErrorMessage</div>
+            }
+
+            <form method="post" asp-controller="Account" asp-action="Login">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="user@topupdist.local" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="******" required />
+                </div>
+                <button type="submit" class="btn btn-accent w-100 mb-3">Masuk</button>
+            </form>
+
+            <div class="small text-secondary border-top border-secondary pt-3">
+                <div>Akun Demo Customer: <code>user@topupdist.local</code> / <code>User123!</code></div>
+                <div>Akun Demo Admin: <code>admin@topupdist.local</code> / <code>Admin123!</code></div>
+            </div>
+        </div>
+    </div>
+</div>
+

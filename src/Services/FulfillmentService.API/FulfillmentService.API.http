@@ -1,0 +1,6 @@
+@FulfillmentService.API_HostAddress = http://localhost:5116
+
+GET {{FulfillmentService.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

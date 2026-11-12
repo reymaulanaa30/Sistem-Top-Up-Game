@@ -1,0 +1,76 @@
+﻿@model TopupDist.WebUI.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Beranda";
+}
+
+<div class="hero-banner p-4 p-md-5 mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-info text-dark mb-2">Sistem Terdistribusi • .NET 8 Microservices</span>
+            <h1 class="display-6 fw-bold mb-2">Topup Game &amp; Voucher Digital Instan</h1>
+            <p class="text-light opacity-75 mb-0">
+                Platform demo arsitektur microservice: <code>AuthService</code>, <code>CatalogService</code> (IMemoryCache),
+                <code>OrderService</code> (Idempotency-Key), <code>PaymentService</code>, dan <code>FulfillmentService</code>.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a asp-controller="Transaction" asp-action="Check" class="btn btn-outline-light">
+                Lacak Pesanan / Invoice
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.WarningMessage))
+{
+    <div class="alert alert-warning border-0 shadow-sm">
+        <strong>Info Koneksi Service:</strong> @Model.WarningMessage
+    </div>
+}
+
+<form method="get" asp-controller="Home" asp-action="Index" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Cari game atau voucher (contoh: Mobile Legends, Steam)..." />
+    </div>
+    <div class="col-md-3">
+        <select name="category" class="form-select">
+            <option value="">Semua Kategori</option>
+            <option value="Topup" selected="@(Model.Category == "Topup")">Topup Game</option>
+            <option value="Voucher" selected="@(Model.Category == "Voucher")">Voucher Digital</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-accent">Filter Katalog</button>
+    </div>
+</form>
+
+@if (Model.Games.Count == 0 && string.IsNullOrEmpty(Model.WarningMessage))
+{
+    <div class="surface-card p-5 text-center text-secondary">
+        Tidak ada game atau voucher yang cocok dengan pencarian Anda.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var game in Model.Games)
+        {
+            <div class="col">
+                <a href="/topup/@game.Slug" class="text-decoration-none text-reset">
+                    <div class="card game-card h-100 p-3">
+                        <img src="@game.IconUrl" alt="@game.Name" class="rounded-3 mb-3 w-100" style="height: 170px; object-fit: cover;" />
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge @(game.Category == "Voucher" ? "bg-success" : "bg-primary")">
+                                @game.Category
+                            </span>
+                            <small class="text-secondary">@game.Publisher</small>
+                        </div>
+                        <h5 class="fw-bold mb-1 text-white">@game.Name</h5>
+                        <p class="small text-secondary mb-3 flex-grow-1">@game.Description</p>
+                        <span class="btn btn-accent btn-sm w-100">Topup Sekarang</span>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

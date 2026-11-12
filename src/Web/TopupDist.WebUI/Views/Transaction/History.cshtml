@@ -1,0 +1,57 @@
+@model List<TopupDist.Contracts.DTOs.OrderResponse>
+@{
+    ViewData["Title"] = "Riwayat Transaksi";
+}
+
+<div class="surface-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Riwayat Transaksi</h3>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-accent btn-sm">+ Order Baru</a>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary mb-0">Belum ada riwayat transaksi.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Game &amp; Produk</th>
+                        <th>Tujuan</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="font-monospace">@item.OrderNumber</td>
+                            <td>
+                                <div class="fw-semibold">@item.GameName</div>
+                                <small class="text-secondary">@item.ProductName</small>
+                            </td>
+                            <td>@item.TargetGameUserId</td>
+                            <td class="text-info fw-semibold">Rp @item.Amount.ToString("N0")</td>
+                            <td><span class="badge bg-secondary">@item.Status</span></td>
+                            <td>
+                                <a asp-controller="Transaction" asp-action="Check" asp-route-orderNumber="@item.OrderNumber" class="btn btn-outline-info btn-sm">Detail</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

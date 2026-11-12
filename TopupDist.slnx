@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/TopupDist.Common/TopupDist.Common.csproj" />
+    <Project Path="src/BuildingBlocks/TopupDist.Contracts/TopupDist.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/AuthService.API/AuthService.API.csproj" />
+    <Project Path="src/Services/CatalogService.API/CatalogService.API.csproj" />
+    <Project Path="src/Services/FulfillmentService.API/FulfillmentService.API.csproj" />
+    <Project Path="src/Services/OrderService.API/OrderService.API.csproj" />
+    <Project Path="src/Services/PaymentService.API/PaymentService.API.csproj" />
+  </Folder>
+  <Folder Name="/src/Web/">
+    <Project Path="src/Web/TopupDist.WebUI/TopupDist.WebUI.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,82 @@
+@model TopupDist.WebUI.Models.TransactionCheckViewModel
+@{
+    ViewData["Title"] = "Cek Transaksi";
+}
+
+<div class="surface-card p-4 mb-4">
+    <h3 class="fw-bold mb-3">Cek Status Transaksi</h3>
+    <form method="get" asp-controller="Transaction" asp-action="Check" class="row g-2">
+        <div class="col-md-9">
+            <input type="text" name="orderNumber" value="@Model.QueryOrderNumber" class="form-control" placeholder="Masukkan Nomor Order (contoh: ORD-20261112-AB12CD)" required />
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-accent">Cari Invoice</button>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (Model.Order is not null)
+{
+    var o = Model.Order;
+    var badgeClass = o.Status switch
+    {
+        "Success" => "bg-success",
+        "Paid" or "Processing" => "bg-info text-dark",
+        "Failed" or "Refunded" => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+
+    <div class="surface-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <small class="text-secondary">Nomor Invoice</small>
+                <h4 class="fw-bold mb-0">@o.OrderNumber</h4>
+            </div>
+            <span class="badge @badgeClass fs-6 px-3 py-2">@o.Status</span>
+        </div>
+
+        <hr class="border-secondary" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="small text-secondary">Game / Layanan</div>
+                <div class="fw-semibold">@o.GameName (@o.GameCategory)</div>
+            </div>
+            <div class="col-md-6">
+                <div class="small text-secondary">Item</div>
+                <div class="fw-semibold">@o.ProductName</div>
+            </div>
+            <div class="col-md-6">
+                <div class="small text-secondary">ID Tujuan</div>
+                <div class="fw-semibold">
+                    @o.TargetGameUserId @(string.IsNullOrEmpty(o.TargetZoneId) ? "" : $"({o.TargetZoneId})")
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="small text-secondary">Metode &amp; Total</div>
+                <div class="fw-bold text-info">@o.PaymentMethod — Rp @o.Amount.ToString("N0")</div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(o.VoucherCode))
+        {
+            <div class="alert alert-success mt-4 mb-0">
+                <strong>Kode Voucher Digital Anda:</strong>
+                <div class="fs-5 font-monospace mt-1">@o.VoucherCode</div>
+            </div>
+        }
+        else if (o.Status == "Pending")
+        {
+            <div class="alert alert-info mt-4 mb-0">
+                Pesanan berhasil dibuat dengan status <strong>Pending</strong> di <code>OrderService</code>.
+                Integrasi tombol <strong>Simulasi Bayar (Webhook Simulator)</strong> akan diaktifkan pada tahap <strong>Minggu 3</strong>.
+            </div>
+        }
+    </div>
+}
+

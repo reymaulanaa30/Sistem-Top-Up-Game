@@ -1,0 +1,92 @@
+@using TopupDist.Contracts.Enums
+@model TopupDist.WebUI.Models.TopupDetailViewModel
+@{
+    ViewData["Title"] = Model.Game.Name;
+}
+
+<div class="mb-3">
+    <a asp-controller="Home" asp-action="Index" class="text-info text-decoration-none">&larr; Kembali ke Katalog</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="surface-card p-4">
+            <img src="@Model.Game.IconUrl" alt="@Model.Game.Name" class="rounded-3 w-100 mb-3" style="max-height: 240px; object-fit: cover;" />
+            <span class="badge bg-primary mb-2">@Model.Game.Category</span>
+            <h3 class="fw-bold">@Model.Game.Name</h3>
+            <p class="text-secondary small mb-2">Publisher: @Model.Game.Publisher</p>
+            <p class="small text-light opacity-75 mb-0">@Model.Game.Description</p>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">@Model.ErrorMessage</div>
+        }
+
+        <form method="post" action="/topup/@Model.Game.Slug">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdempotencyKey" />
+
+            <!-- Step 1: Data Akun Tujuan -->
+            <div class="surface-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">1. Masukkan Data Akun Tujuan</h5>
+                <div class="row g-3">
+                    <div class="col-md-@(Model.Game.RequiresZoneId ? "7" : "12")">
+                        <label class="form-label">
+                            @(Model.Game.Category == "Voucher" ? "Email / Catatan Penerima" : "User ID / Riot ID")
+                        </label>
+                        <input asp-for="TargetGameUserId" class="form-control" placeholder="@(Model.Game.Category == "Voucher" ? "gamer@email.com" : "Contoh: 123456789")" required />
+                    </div>
+                    @if (Model.Game.RequiresZoneId)
+                    {
+                        <div class="col-md-5">
+                            <label class="form-label">Zone / Server ID</label>
+                            <input asp-for="TargetZoneId" class="form-control" placeholder="Contoh: 2024" required />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Step 2: Pilih Nominal -->
+            <div class="surface-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">2. Pilih Nominal</h5>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    @foreach (var product in Model.Game.Products)
+                    {
+                        var inputId = $"prod_{product.Id}";
+                        <div class="col nominal-option">
+                            <input type="radio"
+                                   id="@inputId"
+                                   name="SelectedProductId"
+                                   value="@product.Id"
+                                   checked="@(Model.SelectedProductId == product.Id)" />
+                            <label for="@inputId">
+                                <div class="fw-semibold text-white">@product.Name</div>
+                                <div class="text-info fw-bold mt-1">Rp @product.Price.ToString("N0")</div>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Step 3: Metode Pembayaran -->
+            <div class="surface-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">3. Pilih Metode Pembayaran</h5>
+                <select asp-for="PaymentMethod" class="form-select">
+                    @foreach (PaymentMethod method in Enum.GetValues(typeof(PaymentMethod)))
+                    {
+                        <option value="@method">@method</option>
+                    }
+                </select>
+                <div class="form-text text-secondary mt-2">
+                    Idempotency-Key sesi checkout: <code>@Model.IdempotencyKey</code>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-accent btn-lg w-100">Buat Pesanan Sekarang</button>
+        </form>
+    </div>
+</div>
+
